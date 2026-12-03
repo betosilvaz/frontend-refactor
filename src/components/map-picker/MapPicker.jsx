@@ -14,15 +14,44 @@ export default function MapPicker({ marker, onConfirm, onExit }) {
   const [initialPosition, setInitialPosition] = useState((marker && marker?.lat !== undefined && marker?.lng !== undefined) ? marker : [-8.058211417035023, -34.871517645983225]);
   const markerRef = useRef();
 
+  const hasValidCoords = coords && coords?.lat !== undefined && coords?.lng !== undefined;
+
   function handleConfirm(e) {
     e.preventDefault();
-    if (!coords) return;
+    if (!hasValidCoords) {
+      toast.error("Selecione um ponto no mapa antes de confirmar");
+      return;
+    }
     onConfirm(coords);
+  }
+
+  function parseCoordinates(input) {
+    const cleaned = input.trim().replace(/^\((.*)\)$/, '$1').trim();
+    const match = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)$/);
+    if (!match) return null;
+
+    const lat = parseFloat(match[1]);
+    const lng = parseFloat(match[2]);
+
+    if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+
+    return { lat, lng };
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const query = event.target.query.value;
+    const query = event.target.query.value.trim();
+    if (!query) return;
+
+    const parsedCoords = parseCoordinates(query);
+    if (parsedCoords) {
+      setCoords(parsedCoords);
+      setInitialPosition([parsedCoords.lat, parsedCoords.lng]);
+      toast.success(`Localização atualizada para: ${parsedCoords.lat}, ${parsedCoords.lng}`);
+      return;
+    }
+
     try {
       let url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`
       let response = await fetchThis(url, {
@@ -42,8 +71,10 @@ export default function MapPicker({ marker, onConfirm, onExit }) {
       }
 
       const { lat, lon, display_name } = data[0];
-      
-      setInitialPosition([parseFloat(lat), parseFloat(lon)]);
+      const newCoords = { lat: parseFloat(lat), lng: parseFloat(lon) };
+
+      setCoords(newCoords);
+      setInitialPosition([newCoords.lat, newCoords.lng]);
       toast.success(`Localização atualizada para: ${display_name}`);
     } catch (err) {
       toast.error("Um erro inesperado aconteceu ao buscar o endereço");
@@ -56,11 +87,9 @@ export default function MapPicker({ marker, onConfirm, onExit }) {
     }, 100);
   }, [coords]);
 
-  const hasValidCoords = coords && coords?.lat !== undefined && coords?.lng !== undefined;
-
   return (
     <>
-      <SearchBar onSubmit={handleSubmit}/>
+      <SearchBar onSubmit={handleSubmit} placeholder="Pesquise por endereço ou coordenadas"/>
       <ConfirmButton onConfirm={handleConfirm}/>
       <MapContainer center={initialPosition} zoom={13} maxZoom={22} className={styles.map}>
         <ChangeView center={initialPosition} zoom={16} />
