@@ -1,14 +1,13 @@
 import styles from './MapPicker.module.css'
 
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap, LayersControl } from 'react-leaflet';
+import { MapContainer, Marker, Popup, useMapEvents, useMap } from 'react-leaflet';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
+import MapBaseLayers from '@components/map/MapBaseLayers';
 import SearchBar from '@components/search-bar/SearchBar';
 import fetchThis from "@utils/fetchThis.js";
-
-const { BaseLayer } = LayersControl;
 
 export default function MapPicker({ marker, onConfirm, onExit }) {
   const [coords, setCoords] = useState(marker);
@@ -63,34 +62,10 @@ export default function MapPicker({ marker, onConfirm, onExit }) {
     <>
       <SearchBar onSubmit={handleSubmit}/>
       <ConfirmButton onConfirm={handleConfirm}/>
-      <MapContainer center={initialPosition} zoom={13} className={styles.map}>
+      <MapContainer center={initialPosition} zoom={13} maxZoom={22} className={styles.map}>
         <ChangeView center={initialPosition} zoom={16} />
 
-        <LayersControl position="topright">
-          <BaseLayer checked name="Mapa Colorido (Voyager)">
-            <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-              attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-              keepBuffer={8}
-            />
-          </BaseLayer>
-
-          <BaseLayer name="Mapa Escuro">
-            <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-              attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-              keepBuffer={8}
-            />
-          </BaseLayer>
-
-          <BaseLayer name="Mapa Claro">
-            <TileLayer 
-              url="https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-              keepBuffer={8}
-            />
-          </BaseLayer>
-        </LayersControl>
+        <MapBaseLayers />
         <MapClickHandler setCoords={setCoords}/>
         {hasValidCoords && (
           <Marker ref={markerRef} position={coords}>

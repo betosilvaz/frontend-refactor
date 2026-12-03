@@ -75,10 +75,10 @@ export default defineConfig(({ mode }) => {
         workbox: {
           runtimeCaching: [
             {
-              urlPattern: /^https:\/\/[a-c]\.basemaps\.cartocdn\.com\/.*/i,
+              urlPattern: /^https:\/\/tiles\.openfreemap\.org\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'carto-tiles',
+                cacheName: 'openfreemap-tiles',
                 expiration: {
                   maxEntries: 500,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
