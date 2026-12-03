@@ -3,6 +3,7 @@ import styles from './MapPicker.module.css'
 import { MapContainer, Marker, Popup, useMapEvents, useMap } from 'react-leaflet';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
+import { MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import MapBaseLayers from '@components/map/MapBaseLayers';
@@ -100,7 +101,13 @@ export default function MapPicker({ marker, onConfirm, onExit }) {
           <Marker ref={markerRef} position={coords}>
             <Popup>
               <div className={styles.popup}>
-                Ponto selecionado
+                <MapPin className={styles.popupIcon} aria-hidden="true" />
+                <div className={styles.popupText}>
+                  <span className={styles.popupTitle}>Ponto selecionado</span>
+                  <span className={styles.popupCoords}>
+                    {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+                  </span>
+                </div>
               </div>
             </Popup>
           </Marker>

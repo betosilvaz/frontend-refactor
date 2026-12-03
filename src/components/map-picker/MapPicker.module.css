@@ -51,10 +51,50 @@
     pointer-events: none;
 }
 
+/* Aproxima o balão do marcador (o Leaflet reserva 20px para a seta,
+   que está desativada no estilo global) */
+.map :global(.leaflet-popup) {
+    margin-bottom: 16px;
+}
+
 .popup {
-    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: max-content;
+    max-width: 260px;
+    padding: 0.625rem 0.875rem;
     background-color: white;
-    border-radius: 5px;
+    border-radius: 8px;
     box-shadow: var(--shadow);
-    width: fit-content;
+    text-align: left;
+}
+
+.popupIcon {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--primary-dark);
+}
+
+.popupText {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    line-height: 1.2;
+}
+
+.popupTitle {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color);
+    white-space: nowrap;
+}
+
+.popupCoords {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #6B7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
