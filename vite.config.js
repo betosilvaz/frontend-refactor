@@ -6,9 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const apiUrl = (env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '')
+  const apiUrl = (env.VITE_API_URL ?? 'http://localhost:8080').replace(/\/$/, '')
   const escapedApiOrigin = apiUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const apiPattern = new RegExp(`^${escapedApiOrigin}/api/.*`, 'i')
+  const apiPattern = apiUrl
+    ? new RegExp(`^${escapedApiOrigin}/api/.*`, 'i')
+    : /^https?:\/\/[^/]+\/api\/.*/i
 
   return {
     plugins: [

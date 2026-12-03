@@ -9,6 +9,7 @@ const refreshConfig = {
 };
 
 const refreshEndpoint = `${API_URL}/api/auth/refresh`;
+let refreshPromise = null;
 
 function throwUnauthorized() {
     localStorage.removeItem('jwt');
@@ -17,6 +18,40 @@ function throwUnauthorized() {
         status: 401,
         message: 'Sessão expirada.',
     });
+}
+
+async function refreshAccessToken() {
+    if (!refreshPromise) {
+        refreshPromise = (async () => {
+            try {
+                const refreshResponse = await fetch(refreshEndpoint, refreshConfig);
+
+                if (!refreshResponse.ok) throwUnauthorized();
+
+                const data = await refreshResponse.json();
+                const newAccessToken = data?.jwt;
+
+                if (!newAccessToken || typeof newAccessToken !== 'string') throwUnauthorized();
+
+                localStorage.setItem("jwt", newAccessToken);
+                return newAccessToken;
+            } catch (error) {
+                if (error instanceof AppError) throw error;
+                if (error instanceof TypeError) {
+                    throw new AppError({
+                        code: ERROR_CODES.NETWORK,
+                        status: 0,
+                        message: 'Sem conexão. Verifique sua internet e tente novamente.',
+                    });
+                }
+                throwUnauthorized();
+            } finally {
+                refreshPromise = null;
+            }
+        })();
+    }
+
+    return refreshPromise;
 }
 
 /**
@@ -40,16 +75,7 @@ async function fetchThis(url, options = {}) {
     if (response.status !== 401) return response;
 
     try {
-        const refreshResponse = await fetch(refreshEndpoint, refreshConfig);
-
-        if (!refreshResponse.ok) throwUnauthorized();
-
-        const data = await refreshResponse.json();
-        const newAccessToken = data?.jwt;
-
-        if (!newAccessToken || typeof newAccessToken !== 'string') throwUnauthorized();
-
-        localStorage.setItem("jwt", newAccessToken);
+        const newAccessToken = await refreshAccessToken();
 
         response = await fetch(url, {
             ...options,
